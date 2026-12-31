@@ -179,6 +179,13 @@ details[open] { width: 100%; order: 2; text-align: center; } details[open] summa
 @keyframes breathe { to { opacity: .5; } }
 @keyframes toast { 0% { opacity: 0; } 8%, 80% { opacity: 1; } 100% { opacity: 0; } }
 @media (max-height: 700px) { .panel { height: max(57dvh, 368px); } .panel.crop, .panel.wrapped, .panel.sticking { height: auto; } .sticking h1, .sticking .ptop { position: absolute; clip-path: inset(50%); } .panel h1 { font-size: 19px; margin-top: 8px; } .sub { margin-top: 4px; font-size: 13.5px; } .pfoot { padding-top: 5px; } .btn, .backbtn { min-height: 48px; height: 48px; } .foils { padding-top: 12px; } .tray { min-height: 146px; gap: 2px 6px; } .tray button { width: 66px; height: 66px; } }
-/* wide screens: the object on the left, the steps beside it */
-@media (min-width: 900px) and (min-height: 560px) { .maker .panel { inset: 0 6vw 0 auto; margin: auto 0; height: 560px; max-height: 88dvh; } .maker .panel.crop, .maker .panel.wrapped { height: max-content; } .maker .stage { right: 38vw; } .maker .crop-area { inset: 90px 38vw 40px 0; } .deco { inset: 64px 38vw 0 0; } }
+/* wide screens: the object and the steps sit side by side, centred as a pair.
+   --half is half the object's width (it grows with the window), --beside is the room kept for the steps. */
+@media (min-width: 900px) and (min-height: 560px) {
+  :root { --beside: 490px; --half: min(.3045 * (100dvh - 114px), .447 * (100vw - var(--beside))); }
+  .maker .stage { right: var(--beside); } .deco { right: calc(50vw - var(--half) + 195px); bottom: 0; } /* sticker dragging stops where the steps begin */
+  .maker .panel { inset: 0 auto 0 calc(50vw + var(--half) - 195px); margin: auto 0; height: 560px; max-height: 88dvh; }
+  .maker .panel.crop, .maker .panel.wrapped { height: max-content; }
+  .maker .crop-area { inset: 90px var(--beside) 40px 0; }
+}
 @media (prefers-reduced-motion: reduce) { .pbody, .ohead h1, .hint, .desk i { animation: none; } .desk b { animation-play-state: paused; } .desk i { opacity: .6; } * { transition: none !important; } }

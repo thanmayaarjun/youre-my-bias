@@ -1,0 +1,13 @@
+// wide windows: card and steps must sit side by side, close together, centred, never overlapping
+import { chromium } from "playwright"; import { person } from "./person.mjs"; import assert from "node:assert/strict";
+const BASE = process.env.BASE ?? "http://localhost:3111", photo = { name: "a.jpg", mimeType: "image/jpeg", buffer: await person(900, 1200) };
+const b = await chromium.launch({ channel: "chromium", args: ["--use-angle=metal"] });
+const run = async ([width, height]) => { const p = await b.newPage({ viewport: { width, height } }), at = `${width}x${height}`; p.setDefaultTimeout(8000); await p.goto(BASE); await p.waitForTimeout(1200);
+  const check = async (n, half) => { await p.waitForTimeout(900); const r = await p.evaluate((half) => { const e = window.__engine, v = e.cam.position.clone(), c = e.canvas.getBoundingClientRect(), x = (k) => { v.set(k, 0, 0).project(e.cam); return c.left + (v.x / 2 + .5) * c.width; }, q = document.querySelector(".maker .panel").getBoundingClientRect(); return { l: x(-half), r: x(half), pl: q.left, pr: q.right, w: innerWidth }; }, half);
+    const gap = r.pl + 20 - r.r, off = (r.l + r.pr) / 2 - r.w / 2; await p.screenshot({ path: `tests/out/wide-${at}-${n}.png` }); assert(gap > 20 && gap < 130, `${at} ${n}: gap ${gap | 0}`); assert(Math.abs(off) < 45, `${at} ${n}: off centre by ${off | 0}`); assert(r.pr <= r.w && r.l >= 0, `${at} ${n}: cut off`); return gap | 0; };
+  const next = () => p.getByRole("button", { name: "next", exact: true }).click(), g = [await check("who", 3.35)];
+  await p.getByLabel("your stage name").fill("mina"); await p.getByLabel("for", { exact: true }).fill("jisoo"); await next(); await p.locator("input[type=file]").first().setInputFiles(photo); await p.locator(".crop-frame canvas").waitFor(); await p.waitForTimeout(300); await p.screenshot({ path: `tests/out/wide-${at}-crop.png` });
+  const o = await p.evaluate(() => [document.querySelector(".crop-frame").getBoundingClientRect().right, document.querySelector(".panel").getBoundingClientRect().left]); assert(o[0] < o[1] + 20, `${at} crop overlaps`);
+  await p.getByRole("button", { name: /that.s the one/ }).click(); await p.getByRole("button", { name: "fill the rest" }).click(); await next(); await next(); await p.getByRole("button", { name: "surprise me" }).click(); g.push(await check("stick", 3.35)); await next(); g.push(await check("post", 3)); console.log("  ok", at, "gaps", g.join(" ")); await p.close(); };
+for (const pair of [[[1200, 676], [900, 700]], [[1440, 900], [1920, 1080]], [[2560, 1300], [1000, 1100]]]) await Promise.all(pair.map(run));
+await b.close(); console.log("WIDE PASSED");

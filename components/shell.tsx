@@ -55,7 +55,7 @@ export function useStage(panel: RefObject<HTMLElement | null>, top = 56) {
     seen.current?.ro.disconnect();
     const fit = () => {
       if (!el.offsetHeight) return;
-      const beside = el.getBoundingClientRect().left > window.innerWidth * 0.45; // wide screens
+      const beside = el.getBoundingClientRect().left > window.innerWidth * 0.35; // wide screens
       const head = el.parentElement?.querySelector<HTMLElement>(".ohead"); // long names wrap: start below the title
       engine?.setPad(head ? head.offsetTop + head.offsetHeight + 12 : top, beside ? 40 : Math.min(el.offsetHeight + 6, window.innerHeight * 0.7));
       el.parentElement?.style.setProperty("--panel", `${el.offsetHeight}px`);
